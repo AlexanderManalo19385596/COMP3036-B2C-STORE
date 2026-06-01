@@ -60,6 +60,7 @@ export default function RegisterPage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name, email, password }),
+        credentials: "include",
       });
 
       const data = await res.json();
@@ -69,7 +70,6 @@ export default function RegisterPage() {
         return;
       }
 
-      localStorage.setItem("token", data.token);
       localStorage.setItem("user", JSON.stringify(data.user));
 
       const redirectTo = searchParams.get("redirect") || "/store";

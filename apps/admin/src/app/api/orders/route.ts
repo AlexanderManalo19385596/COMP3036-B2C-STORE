@@ -3,10 +3,10 @@ import jwt from "jsonwebtoken";
 import { client } from "@repo/db/client";
 
 function isAdmin(req: NextRequest) {
-  const auth = req.headers.get("authorization");
-  if (!auth?.startsWith("Bearer ")) return false;
+  const token = req.cookies.get("admin_token")?.value;
+  if (!token) return false;
   try {
-    const decoded = jwt.verify(auth.slice(7), process.env.JWT_SECRET!) as {
+    const decoded = jwt.verify(token, process.env.JWT_SECRET!) as {
       role: string;
     };
     return decoded.role === "admin";

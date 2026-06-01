@@ -2,11 +2,11 @@ import { NextRequest, NextResponse } from "next/server";
 import jwt from "jsonwebtoken";
 import { client } from "@repo/db/client";
 
-function getUserFromToken(req: NextRequest) {
-  const auth = req.headers.get("authorization");
-  if (!auth?.startsWith("Bearer ")) return null;
+function getUserFromCookie(req: NextRequest) {
+  const token = req.cookies.get("user_token")?.value;
+  if (!token) return null;
   try {
-    return jwt.verify(auth.slice(7), process.env.JWT_SECRET!) as {
+    return jwt.verify(token, process.env.JWT_SECRET!) as {
       userId: number;
       email: string;
       role: string;
@@ -17,7 +17,7 @@ function getUserFromToken(req: NextRequest) {
 }
 
 export async function GET(req: NextRequest) {
-  const user = getUserFromToken(req);
+  const user = getUserFromCookie(req);
   if (!user) {
     return NextResponse.json(
       { error: "Unauthorized" },
@@ -55,7 +55,7 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  const user = getUserFromToken(req);
+  const user = getUserFromCookie(req);
   if (!user) {
     return NextResponse.json(
       { error: "Unauthorized" },
@@ -67,6 +67,19 @@ export async function POST(req: NextRequest) {
     const { items } = await req.json() as {
       items: { productId: number; quantity: number; price: number }[];
     };
+
+    for (const item of items) {
+      const product = await client.db.product.findUnique({
+        where: { id: item.productId },
+      });
+
+      if (!product || product.stock < item.quantity) {
+        return NextResponse.json(
+          { error: `Not enough stock for ${product?.name ?? "product"}` },
+          { status: 400 }
+        );
+      }
+    }
 
     const total = items.reduce(
       (sum, i) => sum + i.price * i.quantity,
@@ -81,6 +94,17 @@ export async function POST(req: NextRequest) {
         items: { create: items },
       },
     });
+
+    for (const item of items) {
+      await client.db.product.update({
+        where: { id: item.productId },
+        data: {
+          stock: {
+            decrement: item.quantity,
+          },
+        },
+      });
+    }
 
     return NextResponse.json({
       id: `ORD-${String(order.id).padStart(3, "0")}`,

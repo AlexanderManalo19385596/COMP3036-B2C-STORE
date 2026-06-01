@@ -28,10 +28,19 @@ export async function POST(req: NextRequest) {
       { expiresIn: "24h" }
     );
 
-    return NextResponse.json({
-      token,
+    const response = NextResponse.json({
       user: { email, name: "Admin", role: "admin" },
     });
+
+    response.cookies.set("admin_token", token, {
+      httpOnly: true,
+      secure: false,
+      sameSite: "lax",
+      maxAge: 60 * 60 * 24,
+      path: "/",
+    });
+
+    return response;
   } catch {
     return NextResponse.json(
       { error: "Server error" },

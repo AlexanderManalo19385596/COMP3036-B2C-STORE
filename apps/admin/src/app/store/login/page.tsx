@@ -3,12 +3,6 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
-const MOCK_ADMIN = {
-  email: "admin@techstore.com",
-  password: "admin123",
-  name: "Admin",
-};
-
 export default function AdminLoginPage() {
   const router = useRouter();
   const [email, setEmail] = useState("");
@@ -16,7 +10,7 @@ export default function AdminLoginPage() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
 
@@ -27,15 +21,28 @@ export default function AdminLoginPage() {
 
     setLoading(true);
 
-    setTimeout(() => {
-      setLoading(false);
-      if (email.trim() === MOCK_ADMIN.email && password === MOCK_ADMIN.password) {
-        localStorage.setItem("admin", JSON.stringify({ email: MOCK_ADMIN.email, name: MOCK_ADMIN.name }));
-        router.push("/store");
-      } else {
+    try {
+      const res = await fetch("/api/auth", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+        credentials: "include",
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
         setError("Invalid email or password.");
+        return;
       }
-    }, 800);
+
+      localStorage.setItem("admin", JSON.stringify(data.user));
+      router.push("/store");
+    } catch {
+      setError("Something went wrong. Please try again.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -90,7 +97,8 @@ export default function AdminLoginPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm text-gray-900 outline-none bg-gray-50"
+                className="w-full px-4 py-2.5 border border-gray-200
+ rounded-lg text-sm text-gray-900 outline-none bg-gray-50"
               />
             </div>
 

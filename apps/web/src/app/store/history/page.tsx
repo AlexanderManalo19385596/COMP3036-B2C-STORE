@@ -40,10 +40,9 @@ export default function HistoryPage() {
       setCartCount(Object.values(cart).reduce((a: number, b) => a + (b as number), 0));
     }
 
-    const token = localStorage.getItem("token");
-    if (token) {
+    if (storedUser) {
       fetch("/api/orders", {
-        headers: { Authorization: `Bearer ${token}` },
+        credentials: "include",
       })
         .then((r) => r.json())
         .then(setOrders)
@@ -78,7 +77,6 @@ export default function HistoryPage() {
         {/* Not logged in */}
         {!user && (
           <div className="bg-white border border-gray-200 rounded-2xl p-12 text-center">
-            <p className="text-5xl mb-4">🔒</p>
             <h2 className="text-xl font-bold text-gray-900 mb-2">Sign in to view your orders</h2>
             <p className="text-gray-500 mb-8">You need to be logged in to see your purchase history.</p>
             <Link href="/store/login" className="bg-wsu-red text-white px-8 py-3 rounded-lg no-underline font-semibold text-sm">
@@ -97,7 +95,6 @@ export default function HistoryPage() {
         {/* No orders */}
         {user && !loading && orders.length === 0 && (
           <div className="bg-white border border-gray-200 rounded-2xl p-12 text-center">
-            <p className="text-5xl mb-4">📦</p>
             <h2 className="text-xl font-bold text-gray-900 mb-2">No orders yet</h2>
             <p className="text-gray-500 mb-8">You haven't placed any orders yet.</p>
             <Link href="/store" className="bg-wsu-red text-white px-8 py-3 rounded-lg no-underline font-semibold text-sm">

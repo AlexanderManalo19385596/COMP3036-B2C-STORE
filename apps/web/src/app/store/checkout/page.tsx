@@ -26,8 +26,9 @@ export default function CheckoutPage() {
     const stored = localStorage.getItem("cart");
     if (stored) setCart(JSON.parse(stored));
 
-    const token = localStorage.getItem("token");
-    if (!token) {
+    // Check if logged in by checking user in localStorage
+    const user = localStorage.getItem("user");
+    if (!user) {
       setIsLoggedIn(false);
       return;
     }
@@ -58,13 +59,10 @@ export default function CheckoutPage() {
   const handlePay = async () => {
     setLoading(true);
     try {
-      const token = localStorage.getItem("token");
-      await fetch("/api/orders", {
+      const res = await fetch("/api/orders", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
         body: JSON.stringify({
           items: cartItems.map((item) => ({
             productId: item.productId,
@@ -73,6 +71,11 @@ export default function CheckoutPage() {
           })),
         }),
       });
+
+      if (!res.ok) {
+        setLoading(false);
+        return;
+      }
 
       setTimeout(() => {
         setLoading(false);

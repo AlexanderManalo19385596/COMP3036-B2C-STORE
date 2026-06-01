@@ -2,34 +2,78 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { PRODUCTS, ORDERS, type Product } from "./data";
 import { AdminNav } from "./components/AdminNav";
 import { StatsBar } from "./components/StatsBar";
 import { ProductsTable } from "./components/ProductsTable";
 import { AddProductForm } from "./components/AddProductForm";
 import { OrdersTable } from "./components/OrdersTable";
+import type { Product, Order } from "./types";
 
 export default function AdminStorePage() {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<"products" | "orders">("products");
-  const [products, setProducts] = useState<Product[]>(PRODUCTS);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [orders, setOrders] = useState<Order[]>([]);
   const [showAddForm, setShowAddForm] = useState(false);
 
   useEffect(() => {
     const admin = localStorage.getItem("admin");
-    if (!admin) router.push("/store/login");
+    if (!admin) {
+      router.push("/store/login");
+      return;
+    }
+
+    fetch("/api/products", {
+      credentials: "include",
+    })
+      .then((r) => r.json())
+      .then((data) => {
+        if (Array.isArray(data)) setProducts(data);
+      })
+      .catch(console.error);
+
+    fetch("/api/orders", {
+      credentials: "include",
+    })
+      .then((r) => r.json())
+      .then((data) => {
+        if (Array.isArray(data)) setOrders(data);
+      })
+      .catch(console.error);
   }, [router]);
 
-  const handleDelete = (id: number) => {
+  const handleDelete = async (id: number) => {
+    await fetch(`/api/products/${id}`, {
+      method: "DELETE",
+      credentials: "include",
+    });
     setProducts(products.filter((p) => p.id !== id));
   };
 
-  const handleAdd = (product: Product) => {
-    setProducts([...products, product]);
+  const handleAdd = async (product: Omit<Product, "id">) => {
+    const res = await fetch("/api/products", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify(product),
+    });
+    const newProduct = await res.json();
+    setProducts([...products, newProduct]);
     setShowAddForm(false);
   };
 
-  const totalRevenue = ORDERS.reduce((sum, o) => sum + o.total, 0);
+  const handleEdit = async (product: Product) => {
+    const res = await fetch(`/api/products/${product.id}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify(product),
+    });
+    const updated = await res.json();
+    setProducts(products.map((p) => (p.id === updated.id ? updated : p)));
+  };
+
+  const totalRevenue = orders.reduce((sum, o) => sum + o.total, 0);
 
   return (
     <div className="min-h-screen bg-wsu-cream font-serif">
@@ -51,7 +95,7 @@ export default function AdminStorePage() {
         <StatsBar
           totalProducts={products.length}
           outOfStock={products.filter((p) => p.stock === 0).length}
-          totalOrders={ORDERS.length}
+          totalOrders={orders.length}
           totalRevenue={totalRevenue}
         />
 
@@ -97,12 +141,16 @@ export default function AdminStorePage() {
                 nextId={products.length + 1}
               />
             )}
-            <ProductsTable products={products} onDelete={handleDelete} />
+            <ProductsTable
+              products={products}
+              onDelete={handleDelete}
+              onEdit={handleEdit}
+            />
           </div>
         )}
 
         {/* Orders Tab */}
-        {activeTab === "orders" && <OrdersTable orders={ORDERS} />}
+        {activeTab === "orders" && <OrdersTable orders={orders} />}
 
       </div>
     </div>

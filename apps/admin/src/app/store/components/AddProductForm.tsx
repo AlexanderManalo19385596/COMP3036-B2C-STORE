@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { Product } from "../data";
+import type { Product } from "../types";
 
 type AddProductFormProps = {
   onAdd: (product: Product) => void;
