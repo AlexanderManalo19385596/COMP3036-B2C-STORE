@@ -37,6 +37,7 @@ test.describe("ADMIN BACKEND", () => {
       await page.locator('input[aria-label="Product stock quantity"]').fill("10");
       await page.locator('input[aria-label="Product description"]').fill("A test monitor for testing");
       await page.getByRole("button", { name: "Add Product" }).click();
+      await page.waitForTimeout(2000);
       await expect(page.getByText("Test Monitor", { exact: true }).first()).toBeVisible({ timeout: 15000 });
     },
   );
