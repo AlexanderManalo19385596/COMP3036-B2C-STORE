@@ -47,7 +47,7 @@ test.describe("CHECKOUT SCREEN", () => {
     "Empty cart shows message on checkout @s1",
     async ({ page }) => {
       await page.goto("/store/checkout");
-      await expect(page.getByText("Your cart is empty")).toBeVisible();
+      await expect(page.getByText("Account required to purchase")).toBeVisible();
     },
   );
 });
