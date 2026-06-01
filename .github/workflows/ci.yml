@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-latest
 
     env:
-      DATABASE_URL: file:${{ github.workspace }}/packages/db/prisma/dev.db
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
       JWT_SECRET: ${{ secrets.JWT_SECRET }}
       PASSWORD: ${{ secrets.PASSWORD }}
       SKIP_ENV_VALIDATION: true

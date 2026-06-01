@@ -1,58 +1,75 @@
 # TechStore — B2C Store Application
 
-A full-stack B2C store application built as a continuation of the COMP3036 Full Stack Development assignment. This project is a Turborepo with:
+A full-stack B2C e-commerce store built with Next.js, Prisma, and SQLite. Built as part of COMP3036 Full Stack Development.
 
-- `apps/web`: customer-facing Next.js store app
-- `apps/admin`: admin dashboard Next.js app
-- `packages/db`: Prisma database package using SQLite
+## Project Structure
+
+This is a Turborepo monorepo containing:
+- `apps/web` — customer-facing store (port 3001)
+- `apps/admin` — admin dashboard (port 3002)
+- `packages/db` — Prisma database package
+- `tests/playwright` — E2E tests
+
+## Tech Stack
+
+- **Frontend:** Next.js 15, TypeScript, Tailwind CSS
+- **Backend:** Next.js API Routes (REST API)
+- **Database:** SQLite with Prisma ORM
+- **Auth:** JWT with httpOnly cookies + bcrypt
+- **Testing:** Playwright E2E
+- **CI:** GitHub Actions
 
 ## Local Setup
 
-Install dependencies:
+### Prerequisites
+- Node.js v20+
+- pnpm v10.2.0
 
+Install pnpm if needed:
+```bash
+npm install -g pnpm@10.2.0
 ```
+
+### 1. Clone the repository
+```bash
+git clone https://github.com/AlexanderManalo19385596/comp3036-b2c-store.git
+cd comp3036-b2c-store
+```
+
+### 2. Install dependencies
+```bash
 pnpm install
 ```
 
-Create local env files:
+### 3. Set up environment files
 
-- `apps/web/.env`
-- `apps/admin/.env`
-- `packages/db/.env`
+Create `apps/web/.env`:
+DATABASE_URL="file:../../packages/db/prisma/dev.db"
+JWT_SECRET="your-secret-key-here"
 
-**`packages/db/.env`**
-```
+Create `apps/admin/.env`:
+DATABASE_URL="file:../../packages/db/prisma/dev.db"
+JWT_SECRET="your-secret-key-here"
+PASSWORD="your-admin-password"
+
+Create `packages/db/.env`:
 DATABASE_URL="file:./prisma/dev.db"
+
+### 4. Set up the database
+```bash
+cd packages/db
+npx prisma migrate dev --name init
+npx tsx src/run-seed.ts
+cd ../..
 ```
 
-**`apps/web/.env`**
-```
-DATABASE_URL="file:/absolute/path/to/packages/db/prisma/dev.db"
-E2E=true
-```
-
-**`apps/admin/.env`**
-```
-DATABASE_URL="file:/absolute/path/to/packages/db/prisma/dev.db"
-JWT_SECRET="secret"
-PASSWORD="123"
-E2E=true
-```
-
-Prepare the database:
-
-```
-pnpm --filter @repo/db db:push
-```
-
-Run the apps:
-
-```
+### 5. Run the apps
+```bash
 pnpm dev
 ```
 
 - Customer store: http://localhost:3001/store
-- Admin dashboard: http://localhost:3002/store
+- Admin dashboard: http://localhost:3002/store/login
 
 ## Demo Credentials
 
@@ -62,25 +79,59 @@ pnpm dev
 
 **Admin:**
 - Email: `admin@techstore.com`
-- Password: `admin123`
+- Password: *(set in your `.env` PASSWORD variable)*
 
 ## Running Tests
 
-Store tests:
-```
+Make sure both apps are running first (`pnpm dev`), then:
+
+```bash
 cd tests/playwright
-pnpm playwright test --grep "@s1"
+
+# Run Iteration 1 tests
+pnpm test-s1
+
+# Run Iteration 2 tests
+pnpm test-s2
+
+# Run all tests
+pnpm test-all
 ```
 
 ## Features
 
-1. Product listing with search and category filter
-2. Shopping cart with localStorage persistence
-3. Mock payment integration
-4. Purchase history
-5. User authentication (login/register)
-6. Admin dashboard (product management + order viewing)
+**Customer:**
+- Browse products with search and category filter
+- Shopping cart with session persistence
+- Secure checkout (login required)
+- Mock payment system
+- Purchase history
+
+**Admin:**
+- Product management (add, edit, delete)
+- Order management and overview
+- Real-time stats dashboard
+
+## Security
+
+- Passwords hashed with bcrypt
+- Authentication via httpOnly cookies (XSS protection)
+- JWT tokens expire after 24 hours
+- Separate cookie names for customer and admin sessions
+- Sensitive credentials stored in environment variables
+
+## API Documentation
+
+See [API.md](./API.md) for full API documentation.
+
+## CI/CD
+
+GitHub Actions pipeline runs on every push:
+- Installs dependencies
+- Sets up and seeds database
+- Builds both applications
+- Runs all E2E tests (44 total)
 
 ## Deployment
 
-Coming in Iteration 2
+Deployed on Vercel — see live URL in repository description.
