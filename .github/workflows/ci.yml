@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master, iteration-2]
+  pull_request:
+    branches: [main, master, iteration-2]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    env:
+      DATABASE_URL: file:${{ github.workspace }}/packages/db/prisma/dev.db
+      JWT_SECRET: ${{ secrets.JWT_SECRET }}
+      PASSWORD: ${{ secrets.PASSWORD }}
+      SKIP_ENV_VALIDATION: true
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v2
+        with:
+          version: 10.2.0
+
+      - name: Install dependencies
+        run: pnpm install
+
+      - name: Setup database
+        run: |
+          cd packages/db
+          npx prisma migrate deploy
+          npx tsx src/run-seed.ts
+          cd ../..
+
+      - name: Build apps
+        run: pnpm build
+
+      - name: Install Playwright browsers
+        run: cd tests/playwright && npx playwright install --with-deps chromium
+
+      - name: Run s1 tests
+        run: cd tests/playwright && pnpm test-s1
+
+      - name: Run s2 tests
+        run: cd tests/playwright && pnpm test-s2
+        env:
+          CI: true
