@@ -1,13 +1,11 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { Suspense, useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { StoreNav } from "../components/StoreNav";
 
-export const dynamic = "force-dynamic";
-
-export default function RegisterPage() {
+function RegisterContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [name, setName] = useState("");
@@ -89,7 +87,6 @@ export default function RegisterPage() {
 
       <div className="max-w-md mx-auto px-6 mt-16">
 
-        {/* Header */}
         <div className="text-center mb-8">
           <p className="text-wsu-red text-xs font-bold tracking-widest uppercase mb-2">
             Create Account
@@ -103,18 +100,15 @@ export default function RegisterPage() {
           </p>
         </div>
 
-        {/* Form card */}
         <div className="bg-white border border-gray-200 rounded-2xl p-8">
           <form onSubmit={handleSubmit}>
 
-            {/* Error */}
             {error && (
               <div className="bg-red-50 border border-red-200 rounded-lg px-4 py-3 mb-5 text-red-600 text-sm font-medium">
                 {error}
               </div>
             )}
 
-            {/* Name */}
             <div className="mb-5">
               <label className="block text-xs font-semibold text-gray-700 mb-1.5">
                 Full Name
@@ -128,7 +122,6 @@ export default function RegisterPage() {
               />
             </div>
 
-            {/* Email */}
             <div className="mb-5">
               <label className="block text-xs font-semibold text-gray-700 mb-1.5">
                 Email Address
@@ -142,7 +135,6 @@ export default function RegisterPage() {
               />
             </div>
 
-            {/* Password */}
             <div className="mb-5">
               <label className="block text-xs font-semibold text-gray-700 mb-1.5">
                 Password
@@ -156,7 +148,6 @@ export default function RegisterPage() {
               />
             </div>
 
-            {/* Confirm Password */}
             <div className="mb-6">
               <label className="block text-xs font-semibold text-gray-700 mb-1.5">
                 Confirm Password
@@ -170,7 +161,6 @@ export default function RegisterPage() {
               />
             </div>
 
-            {/* Submit */}
             <button
               type="submit"
               disabled={loading}
@@ -184,7 +174,6 @@ export default function RegisterPage() {
           </form>
         </div>
 
-        {/* Back to store */}
         <p className="text-center mt-6">
           <Link href="/store" className="text-gray-500 no-underline text-sm">
             ← Back to Store
@@ -192,5 +181,13 @@ export default function RegisterPage() {
         </p>
       </div>
     </div>
+  );
+}
+
+export default function RegisterPage() {
+  return (
+    <Suspense fallback={null}>
+      <RegisterContent />
+    </Suspense>
   );
 }

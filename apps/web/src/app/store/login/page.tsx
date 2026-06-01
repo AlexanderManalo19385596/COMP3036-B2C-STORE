@@ -1,13 +1,11 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { Suspense, useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { StoreNav } from "../components/StoreNav";
 
-export const dynamic = "force-dynamic";
-
-export default function LoginPage() {
+function LoginContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [email, setEmail] = useState("");
@@ -67,32 +65,28 @@ export default function LoginPage() {
 
       <div className="max-w-md mx-auto px-6 mt-16">
 
-        {/* Header */}
         <div className="text-center mb-8">
           <p className="text-wsu-red text-xs font-bold tracking-widest uppercase mb-2">
             Welcome Back
           </p>
           <h1 className="text-3xl font-extrabold text-gray-900 tracking-tight">Sign In</h1>
           <p className="text-gray-500 text-sm mt-2">
-            Don't have an account?{" "}
+            Don&apos;t have an account?{" "}
             <Link href="/store/register" className="text-wsu-red font-semibold no-underline">
               Register
             </Link>
           </p>
         </div>
 
-        {/* Form card */}
         <div className="bg-white border border-gray-200 rounded-2xl p-8">
           <form onSubmit={handleSubmit}>
 
-            {/* Error */}
             {error && (
               <div className="bg-red-50 border border-red-200 rounded-lg px-4 py-3 mb-5 text-red-600 text-sm font-medium">
                 {error}
               </div>
             )}
 
-            {/* Email */}
             <div className="mb-5">
               <label className="block text-xs font-semibold text-gray-700 mb-1.5">
                 Email Address
@@ -106,7 +100,6 @@ export default function LoginPage() {
               />
             </div>
 
-            {/* Password */}
             <div className="mb-6">
               <div className="flex justify-between items-center mb-1.5">
                 <label className="text-xs font-semibold text-gray-700">Password</label>
@@ -123,7 +116,6 @@ export default function LoginPage() {
               />
             </div>
 
-            {/* Submit */}
             <button
               type="submit"
               disabled={loading}
@@ -137,7 +129,6 @@ export default function LoginPage() {
           </form>
         </div>
 
-        {/* Back to store */}
         <p className="text-center mt-6">
           <Link href="/store" className="text-gray-500 no-underline text-sm">
             ← Back to Store
@@ -145,5 +136,13 @@ export default function LoginPage() {
         </p>
       </div>
     </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={null}>
+      <LoginContent />
+    </Suspense>
   );
 }
