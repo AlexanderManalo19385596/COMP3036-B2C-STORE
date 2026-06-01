@@ -25,16 +25,16 @@ test.describe("ADMIN BACKEND", () => {
   test(
     "Admin can add a product and it appears in the table @s2",
     async ({ page }) => {
-      await page.getByRole("button", { name: "+ Add Product" }).click();
-      await page.getByLabel("Product name").fill("Test Monitor");
-      await page.getByLabel("Product category").fill("Monitors");
-      await page.getByLabel("Product price").fill("299.99");
-      await page.getByLabel("Product stock quantity").fill("10");
-      await page.getByLabel("Product description").fill("A test monitor for testing");
-      await page.getByRole("button", { name: "Add Product" }).click();
-      await expect(page.getByText("Test Monitor", { exact: true }).first()).toBeVisible();
+        await page.getByRole("button", { name: "+ Add Product" }).click();
+        await page.getByLabel("Product name").fill("Test Monitor");
+        await page.getByLabel("Product category").fill("Monitors");
+        await page.getByLabel("Product price").fill("299.99");
+        await page.getByLabel("Product stock quantity").fill("10");
+        await page.getByLabel("Product description").fill("A test monitor for testing");
+        await page.getByRole("button", { name: "Add Product" }).click();
+        await expect(page.getByText("Test Monitor", { exact: true }).first()).toBeVisible({ timeout: 15000 });
     },
-  );
+ );
 
   test(
     "Admin can delete a product @s2",

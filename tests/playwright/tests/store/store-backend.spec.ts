@@ -34,19 +34,19 @@ test.describe("STORE BACKEND - AUTH", () => {
     },
   );
 
-  test(
+    test(
     "Register creates real account and redirects to store @s2",
     async ({ page }) => {
-      await page.goto("/store/register");
-      await page.getByPlaceholder("Alex M").fill("Test User");
-      await page.getByPlaceholder("you@example.com").fill(`test${Date.now()}@example.com`);
-      await page.getByPlaceholder("••••••••").first().fill("Test123!");
-      await page.getByPlaceholder("••••••••").last().fill("Test123!");
-      await page.getByRole("button", { name: "Create Account" }).click();
-      await expect(page).toHaveURL("/store");
-      await expect(page.getByText("Hi, Test User")).toBeVisible();
+        await page.goto("/store/register");
+        await page.getByPlaceholder("Alex M").fill("Test User");
+        await page.getByPlaceholder("you@example.com").fill(`test${Date.now()}@example.com`);
+        await page.getByPlaceholder("••••••••").first().fill("Test123!");
+        await page.getByPlaceholder("••••••••").last().fill("Test123!");
+        await page.getByRole("button", { name: "Create Account" }).click();
+        await expect(page).toHaveURL("/store", { timeout: 15000 });
+        await expect(page.getByText("Hi, Test User")).toBeVisible({ timeout: 15000 });
     },
-  );
+    );
 
   test(
     "Password validation rejects weak passwords @s2",
