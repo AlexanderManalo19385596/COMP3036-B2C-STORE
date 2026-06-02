@@ -103,9 +103,6 @@ function LoginContent() {
             <div className="mb-6">
               <div className="flex justify-between items-center mb-1.5">
                 <label className="text-xs font-semibold text-gray-700">Password</label>
-                <Link href="#" className="text-xs text-wsu-red no-underline">
-                  Forgot password?
-                </Link>
               </div>
               <input
                 type="password"
