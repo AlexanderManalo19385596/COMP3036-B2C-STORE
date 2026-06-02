@@ -58,7 +58,7 @@ PASSWORD="your-admin-password"
 Create `packages/db/.env`:
 DATABASE_URL="your-postgresql-connection-string"
 
-> You can use [Neon](https://neon.tech) for a free PostgreSQL database.
+You can use [Neon](https://neon.tech) 
 
 ### 4. Set up the database
 ```bash
