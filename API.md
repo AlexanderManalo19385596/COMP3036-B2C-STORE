@@ -1,7 +1,7 @@
 # TechStore API Documentation
 
 ## Overview
-TechStore is a B2C e-commerce REST API built with Next.js API routes and SQLite via Prisma ORM. Authentication uses httpOnly cookies to protect against XSS attacks.
+TechStore is a B2C e-commerce REST API built with Next.js API routes and PostgreSQL via Prisma ORM. Authentication uses httpOnly cookies to protect against XSS attacks.
 
 ## Base URLs
 - Web API: `http://localhost:3001/api`

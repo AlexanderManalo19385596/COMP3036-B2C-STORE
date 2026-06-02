@@ -1,6 +1,9 @@
-# TechStore — B2C Store Application
+A full-stack B2C e-commerce store built with Next.js, Prisma, and PostgreSQL. Built as part of COMP3036 Full Stack Development.
 
-A full-stack B2C e-commerce store built with Next.js, Prisma, and SQLite. Built as part of COMP3036 Full Stack Development.
+## Live Demo
+
+- **Customer Store:** https://comp3036-b2c-store-web.vercel.app/store
+- **Admin Dashboard:** https://comp3036-b2c-store-admin.vercel.app/store/login
 
 ## Project Structure
 
@@ -14,10 +17,10 @@ This is a Turborepo monorepo containing:
 
 - **Frontend:** Next.js 15, TypeScript, Tailwind CSS
 - **Backend:** Next.js API Routes (REST API)
-- **Database:** SQLite with Prisma ORM
+- **Database:** PostgreSQL (Neon) with Prisma ORM
 - **Auth:** JWT with httpOnly cookies + bcrypt
-- **Testing:** Playwright E2E
-- **CI:** GitHub Actions
+- **Testing:** Playwright E2E (44 tests)
+- **CI/CD:** GitHub Actions + Vercel
 
 ## Local Setup
 
@@ -44,16 +47,18 @@ pnpm install
 ### 3. Set up environment files
 
 Create `apps/web/.env`:
-DATABASE_URL="file:../../packages/db/prisma/dev.db"
+DATABASE_URL="your-postgresql-connection-string"
 JWT_SECRET="your-secret-key-here"
 
 Create `apps/admin/.env`:
-DATABASE_URL="file:../../packages/db/prisma/dev.db"
+DATABASE_URL="your-postgresql-connection-string"
 JWT_SECRET="your-secret-key-here"
 PASSWORD="your-admin-password"
 
 Create `packages/db/.env`:
-DATABASE_URL="file:./prisma/dev.db"
+DATABASE_URL="your-postgresql-connection-string"
+
+> You can use [Neon](https://neon.tech) for a free PostgreSQL database.
 
 ### 4. Set up the database
 ```bash
@@ -134,4 +139,7 @@ GitHub Actions pipeline runs on every push:
 
 ## Deployment
 
-Deployed on Vercel — see live URL in repository description.
+Both applications deployed on Vercel with PostgreSQL hosted on Neon.
+
+- **Customer Store:** https://comp3036-b2c-store-web.vercel.app/store
+- **Admin Dashboard:** https://comp3036-b2c-store-admin.vercel.app/store/login

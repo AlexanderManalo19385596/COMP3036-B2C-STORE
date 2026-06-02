@@ -25,7 +25,7 @@ export async function POST(req: NextRequest) {
     const token = jwt.sign(
       { email, role: "admin" },
       process.env.JWT_SECRET!,
-      { expiresIn: "24h" }
+      { expiresIn: "1h" }
     );
 
     const response = NextResponse.json({
@@ -36,7 +36,7 @@ export async function POST(req: NextRequest) {
       httpOnly: true,
       secure: false,
       sameSite: "lax",
-      maxAge: 60 * 60 * 24,
+      maxAge: 60 * 60,
       path: "/",
     });
 
