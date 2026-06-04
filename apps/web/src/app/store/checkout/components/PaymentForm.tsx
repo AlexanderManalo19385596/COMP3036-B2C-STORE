@@ -10,6 +10,9 @@ export function PaymentForm({ onPay, loading }: PaymentFormProps) {
   const [expiry, setExpiry] = useState("");
   const [cvv, setCvv] = useState("");
   const [name, setName] = useState("");
+  const [address, setAddress] = useState("");
+  const [city, setCity] = useState("");
+  const [postcode, setPostcode] = useState("");
 
   const formatCard = (value: string) => {
     const digits = value.replace(/\D/g, "").slice(0, 16);
@@ -29,11 +32,83 @@ export function PaymentForm({ onPay, loading }: PaymentFormProps) {
 
   return (
     <div className="bg-white border border-gray-200 rounded-2xl p-6">
-      <h3 className="font-bold text-base text-gray-900 mb-4 pb-3 border-b border-gray-100">
-        Payment Details
-      </h3>
 
       <form onSubmit={handleSubmit}>
+
+        {/* Shipping Details */}
+        <h3 className="font-bold text-base text-gray-900 mb-4 pb-3 border-b border-gray-100">
+          Shipping Details
+        </h3>
+
+        {/* Full Name */}
+        <div className="mb-4">
+          <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+            Full Name
+          </label>
+          <input
+            type="text"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="Alex Smith"
+            required
+            aria-label="Full name"
+            className="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm text-gray-900 outline-none bg-gray-50"
+          />
+        </div>
+
+        {/* Address */}
+        <div className="mb-4">
+          <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+            Street Address
+          </label>
+          <input
+            type="text"
+            value={address}
+            onChange={(e) => setAddress(e.target.value)}
+            placeholder="123 Main Street"
+            required
+            aria-label="Street address"
+            className="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm text-gray-900 outline-none bg-gray-50"
+          />
+        </div>
+
+        {/* City + Postcode */}
+        <div className="grid grid-cols-2 gap-4 mb-6">
+          <div>
+            <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+              City
+            </label>
+            <input
+              type="text"
+              value={city}
+              onChange={(e) => setCity(e.target.value)}
+              placeholder="Sydney"
+              required
+              aria-label="City"
+              className="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm text-gray-900 outline-none bg-gray-50"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+              Postcode
+            </label>
+            <input
+              type="text"
+              value={postcode}
+              onChange={(e) => setPostcode(e.target.value.replace(/\D/g, "").slice(0, 4))}
+              placeholder="2000"
+              required
+              aria-label="Postcode"
+              maxLength={4}
+              className="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm text-gray-900 outline-none bg-gray-50"
+            />
+          </div>
+        </div>
+
+        {/* Payment Details */}
+        <h3 className="font-bold text-base text-gray-900 mb-4 pb-3 border-b border-gray-100">
+          Payment Details
+        </h3>
 
         {/* Name on card */}
         <div className="mb-4">
@@ -42,8 +117,6 @@ export function PaymentForm({ onPay, loading }: PaymentFormProps) {
           </label>
           <input
             type="text"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
             placeholder="Alex Smith"
             required
             aria-label="Name on card"
@@ -115,7 +188,7 @@ export function PaymentForm({ onPay, loading }: PaymentFormProps) {
         </button>
 
         <p className="text-center text-xs text-gray-400 mt-3">
-           Secured gateway
+          Secured gateway
         </p>
 
       </form>
