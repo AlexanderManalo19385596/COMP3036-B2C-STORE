@@ -20,13 +20,12 @@ export default function CheckoutPage() {
   const [loading, setLoading] = useState(false);
   const [paid, setPaid] = useState(false);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [orderId, setOrderId] = useState<string>("");
 
   useEffect(() => {
-    // Always load cart first regardless of login state
     const stored = localStorage.getItem("cart");
     if (stored) setCart(JSON.parse(stored));
 
-    // Check if logged in by checking user in localStorage
     const user = localStorage.getItem("user");
     if (!user) {
       setIsLoggedIn(false);
@@ -77,9 +76,12 @@ export default function CheckoutPage() {
         return;
       }
 
+      const data = await res.json();
+
       setTimeout(() => {
         setLoading(false);
         setPaid(true);
+        setOrderId(data.id);
         localStorage.removeItem("cart");
       }, 2000);
     } catch {
@@ -132,10 +134,16 @@ export default function CheckoutPage() {
         {/* Success state */}
         {isLoggedIn && paid && (
           <div className="bg-white border border-gray-200 rounded-2xl p-12 text-center">
+            <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+              <span className="text-3xl">✓</span>
+            </div>
             <h2 className="text-2xl font-bold text-gray-900 mb-2">Payment Successful!</h2>
             <p className="text-gray-500 mb-2">Thank you for your order.</p>
+            {orderId && (
+              <p className="text-wsu-red font-bold text-lg mb-2">Order {orderId}</p>
+            )}
             <p className="text-gray-400 text-sm mb-8">
-              Order confirmation has been sent to your email.
+              Keep this order number for your records.
             </p>
             <div className="flex gap-4 justify-center">
               <Link
